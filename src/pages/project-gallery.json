@@ -1,0 +1,36 @@
+[
+  {
+    "title": "Mp4 Title",
+    "image": "/work/project-0.jpeg",
+    "url": "https://mp4titles.netlify.app/"
+  },
+  {
+    "title": "TLR Edits",
+    "image": "/work/project-1.jpeg"
+  },
+  {
+    "title": "Visual Algo",
+    "image": "/work/project-2.jpeg",
+    "url": "https://react-http-98d20.web.app/"
+  },
+  {
+    "title": "Studflow",
+    "image": "/work/project-3.jpeg",
+    "url": "https://studflow.vercel.app/"
+  },
+  {
+    "title": "FizzWizz",
+    "image": "/work/project-4.jpeg",
+    "url": "https://fizzwizz.in/"
+  },
+  {
+    "title": "News Daily",
+    "image": "/work/project-5.jpeg",
+    "url": "https://github.com/kapildadhich075/newsdaily"
+  },
+  {
+    "title": "Chat Room",
+    "image": "/work/project-6.jpeg",
+    "url": "https://github.com/kapildadhich075/Chat-Room"
+  }
+]
