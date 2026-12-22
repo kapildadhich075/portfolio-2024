@@ -58,7 +58,6 @@ export default function Story() {
         <nav aria-label="Main">
           <a href="#work">Work</a>
           <a href="#films">Films</a>
-          <a href="/kapil-resume.pdf">Résumé</a>
           <a href={EMAIL}>Email</a>
           <button ref={musicButton} type="button" className="st-link" onClick={toggleMusic}>
             {music.record ? "Stop music" : "Play music"}
@@ -259,7 +258,6 @@ export default function Story() {
               />
               <Credits
                 rows={[
-                  ["Résumé", <a key="pdf" href="/kapil-resume.pdf">PDF, two pages</a>],
                   ["Email", <a key="email" href={EMAIL}>kapildadhich075<wbr />@gmail.com</a>],
                   ["Elsewhere", <>
                     <a href="https://www.linkedin.com/in/kapildadhich075/">LinkedIn</a>, <a href="https://github.com/kapildadhich075">GitHub</a>, <a href="https://x.com/kapildadhich075">X</a>, <a href="https://www.instagram.com/kapildadhich075/">Instagram</a>, <a href="https://www.youtube.com/@kapildadhich075">YouTube</a>
