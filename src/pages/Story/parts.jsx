@@ -11,20 +11,18 @@ export function Credits({ rows }) {
   );
 }
 
-export function Scene({ id, title, project, credits, media, tryIt, children }) {
+// The one layout: credits on the left, the story on the right, anything to look at underneath the story.
+// Quiet scenes have a smaller title, so the main work stands out.
+export function Scene({ id, quiet = false, title, project, credits, media, children }) {
   return (
-    <section id={id} className="st-scene">
-      <div className="st-scene-text">
-        <h2>{title}</h2>
-        {project && <p className="st-project"><strong>{project.name}</strong></p>}
+    <section id={id} className={`st-scene${quiet ? " st-quiet" : ""}`}>
+      <div className="st-story">
+        {title && <h2>{title}</h2>}
+        {project && <p className="st-name-line">{project}</p>}
         {children}
       </div>
       {credits && <Credits rows={credits} />}
-      {media && (
-        <div className="st-scene-media">
-          {tryIt ? <details><summary>{tryIt}</summary>{media}</details> : media}
-        </div>
-      )}
+      {media && <div className="st-media">{media}</div>}
     </section>
   );
 }
@@ -90,7 +88,7 @@ export function Film({ name, label }) {
 }
 
 // Loops silently while on screen. Pass onSound to offer the clip's own sound.
-export function Clip({ name, label, line, className = "", hasSound = false, onSound }) {
+export function Clip({ name, label, line, hasSound = false, onSound }) {
   const video = useRef(null);
   const release = useRef(null);
   release.current = hasSound ? () => onSound(false) : null;
@@ -111,7 +109,7 @@ export function Clip({ name, label, line, className = "", hasSound = false, onSo
   };
 
   return (
-    <div className={`st-clip ${className}`}>
+    <div className="st-clip">
       <video ref={video} src={`/story/${name}.mp4`} poster={`/story/${name}.jpg`} aria-label={label} muted loop playsInline preload="none" />
       <div className="st-clip-controls">
         <button type="button" className="st-link" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
