@@ -3,29 +3,38 @@ import { useEffect, useRef, useState } from "react";
 const FULL = 0.5;
 const UNDER_A_CLIP = 0.1;
 
-// Background music. Silent until the visitor asks for it, and quieter while a clip has its sound on.
+// Plays one record at a time. Silent until the visitor picks one, and quieter while a clip has its sound on.
 export default function useMusic(clipHasSound) {
   const audio = useRef(null);
-  const [on, setOn] = useState(false);
+  const [record, setRecord] = useState(null);
+  const [sounding, setSounding] = useState(false);
 
-  const play = () => audio.current?.play().catch(() => setOn(false));
+  const start = () => audio.current?.play().catch((error) => {
+    // Picking another record interrupts this one. That is not a failure.
+    if (error.name !== "AbortError") setRecord(null);
+  });
 
-  const toggle = () => {
-    if (on) {
-      setOn(false);
-      return;
-    }
-    audio.current.volume = 0;
-    setOn(true);
-    play();
+  // Has to run inside the click itself, or phones refuse to play.
+  const play = (next) => {
+    const el = audio.current;
+    setSounding(false);
+    setRecord(next);
+    el.src = next.src;
+    el.volume = clipHasSound ? UNDER_A_CLIP : FULL;
+    start();
   };
+
+  const stop = () => {
+    audio.current.pause();
+    setRecord(null);
+    setSounding(false);
+  };
+
+  const on = record !== null;
 
   useEffect(() => {
     const el = audio.current;
-    if (!on) {
-      el.pause();
-      return undefined;
-    }
+    if (!on) return undefined;
     const target = clipHasSound ? UNDER_A_CLIP : FULL;
     // iPhones ignore volume changes, so there the music pauses under a clip instead.
     const before = el.volume;
@@ -34,7 +43,7 @@ export default function useMusic(clipHasSound) {
     el.volume = before;
     if (!canFade) {
       if (clipHasSound) el.pause();
-      else if (!document.hidden) play();
+      else if (!document.hidden && el.paused) start();
       return undefined;
     }
     const timer = setInterval(() => {
@@ -53,11 +62,13 @@ export default function useMusic(clipHasSound) {
     if (!on) return undefined;
     const onVisibility = () => {
       if (document.hidden) audio.current.pause();
-      else play();
+      else start();
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [on]);
 
-  return { audio, on, toggle };
+  const player = { ref: audio, loop: true, preload: "none", onPlaying: () => setSounding(true) };
+
+  return { player, record, sounding, play, stop };
 }

@@ -1,0 +1,66 @@
+html:has(.rc[open]) { overflow: hidden; }
+.rc { width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: #000; color: #fff; transition: opacity 0.5s; }
+.rc-leaving { opacity: 0; }
+.rc-room { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 7vw; min-height: 100%; padding: 32px var(--gutter); }
+
+.rc-deck { position: relative; justify-self: end; width: min(44vw, 78vh); aspect-ratio: 1; }
+.rc-deck::before { content: ""; position: absolute; inset: 2%; border-radius: 50%; background: #1b1b1b; box-shadow: inset 0 0 0 1px #3a3a3a; }
+.rc-disc {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0b0b0b 0 2px, #222 2px 3px);
+}
+/* The light stays still while the record turns under it. */
+.rc-deck .rc-disc { position: absolute; inset: 4%; animation: rc-land 0.45s ease-out; }
+.rc-deck::after { content: ""; position: absolute; inset: 4%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 8%, #ffffff24 14%, transparent 20% 58%, #ffffff1c 64%, transparent 70%); }
+.rc-disc img { position: absolute; inset: 33%; width: 34%; height: 34%; border-radius: 50%; }
+.rc-disc::after { content: ""; position: absolute; inset: 49%; border-radius: 50%; background: #000; }
+.rc-disc img { animation: rc-turn 1.8s linear infinite; }
+@keyframes rc-turn { to { transform: rotate(1turn); } }
+@keyframes rc-land { from { opacity: 0; transform: translateY(-9%) scale(1.08); } }
+
+.rc-arm { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: #d8d8d8; stroke-width: 1.3; stroke-linejoin: round; }
+.rc-arm circle { fill: #2a2a2a; stroke: #6a6a6a; stroke-width: 0.6; }
+.rc-arm g { transform: rotate(-3deg); transform-origin: 97px 8px; transition: transform 1s cubic-bezier(0.5, 0, 0.3, 1); }
+.rc-arm .rc-head { stroke-width: 3; }
+.rc-on .rc-arm g { transform: rotate(14deg); }
+
+.rc-choose { max-width: 520px; }
+.rc-choose p { margin-bottom: 14px; }
+.rc-choose h2 { font-size: clamp(40px, 5.2vw, 78px); font-stretch: 75%; font-weight: 600; line-height: 0.98; color: var(--subtitle); }
+.rc-choose h2:focus { outline: none; }
+.rc-choose ul { margin: 30px 0 22px; }
+.rc-choose li button { display: flex; align-items: center; gap: 20px; width: 100%; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.rc-choose li img { width: 92px; height: 92px; transition: transform 0.25s ease-out; }
+.rc-choose li button:is(:hover, :focus-visible, [aria-pressed="true"]) img { transform: translateX(8px); }
+.rc-choose li strong { display: block; font-size: clamp(25px, 2.2vw, 32px); font-stretch: 75%; font-weight: 600; line-height: 1.15; }
+.rc-choose li button:is(:hover, [aria-pressed="true"]) strong { color: var(--subtitle); }
+.rc-choose li button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.st-music-bar { display: flex; align-items: center; gap: 16px; padding: 0 18px 0 10px; background: #fff; color: #000; font-size: 17px; }
+.st-music-bar .rc-disc { width: 32px; background: #0b0b0b; }
+.st-music-bar strong { font-weight: 600; }
+
+@media (max-width: 700px) {
+  .rc-room { grid-template-columns: 1fr; align-content: center; gap: 26px; padding-block: 22px; }
+  .rc-deck { justify-self: center; width: min(66vw, 36vh); }
+  .rc-choose ul { margin: 14px 0 10px; }
+  .rc-choose li button { padding: 6px 0; gap: 16px; }
+  .rc-choose li img { width: 70px; height: 70px; }
+}
+/* Short screens: the way out has to be visible without scrolling. */
+@media (max-height: 660px) {
+  .rc-room { padding-block: 12px; row-gap: 10px; }
+  .rc-choose h2 { font-size: 36px; }
+  .rc-choose p { margin-bottom: 4px; }
+  .rc-choose ul { margin: 8px 0 4px; }
+  .rc-choose li button { padding: 4px 0; }
+  .rc-choose li img { width: 54px; height: 54px; }
+}
+@media (max-height: 660px) and (max-width: 700px) { .rc-deck { width: 26vh; } }
+@media (prefers-reduced-motion: reduce) {
+  .rc, .rc-arm g, .rc-choose li img { transition: none; }
+  .rc-deck .rc-disc, .rc-disc img { animation: none; }
+}

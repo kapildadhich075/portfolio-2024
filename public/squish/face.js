@@ -4,6 +4,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const names=['smile','hovered','held','pulled','dazed','fedUp'];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function smooth(a,b,v){const n=clamp((v-a)/(b-a),0,1);return n*n*(3-2*n)}
+const framed=document.documentElement.classList.contains('framed');
 let size,left,top;
 function resize(){
  const w=innerWidth,h=innerHeight,phone=w<=760;
@@ -37,7 +38,9 @@ vec3 eye(vec3 col,vec2 center,vec2 iris,float lid){
  vec4 white=texture2D(clean,p);vec2 sampleUV=p-gaze;float disk=ellipse(sampleUV-iris,vec2(.0376));
  vec3 shifted=mix(white.rgb,texture2D(face,sampleUV).rgb,disk);
  float cover=1.-smoothstep(-.004,.004,q.y+.052-lid*.107);
- vec3 skin=texture2D(face,vec2(p.x,center.y-.055+q.y*.05)).rgb;
+ vec3 skin=texture2D(face,vec2(p.x,center.y-.075+q.y*.05)).rgb;
+ float lash=min(lid*.107-.052,.03*(1.-q.x*q.x/.0035));
+ skin*=1.-.75*(1.-smoothstep(.002,.005,abs(q.y-lash)));
  return mix(col,mix(shifted,skin,cover),eyeMask);
 }
 void main(){if(any(lessThan(p,vec2(0)))||any(greaterThan(p,vec2(1))))discard;
@@ -127,7 +130,7 @@ async function start(){
  [first,second,first+6,second+6,12].forEach((n,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,textures[n]);gl.uniform1i(uniforms[['prevFace','face','prevHair','hair','clean'][i]],i)});
  gl.uniform4f(uniforms.box,left/innerWidth,top/innerHeight,size/innerWidth,size/innerHeight);
  const progress=smooth(0,300,now-dyeAt),dye=color===0?1-progress:previousColor===0?progress:1;
- for(const [key,val] of Object.entries({blend:mix,rest:second===0?mix:0,fade:Number(top+size<innerHeight-1),dye}))gl.uniform1f(uniforms[key],val);
+ for(const [key,val] of Object.entries({blend:mix,rest:second===0?mix:0,fade:Number(framed||top+size<innerHeight-1),dye}))gl.uniform1f(uniforms[key],val);
  gl.uniform3fv(uniforms.tint,palette[color||previousColor].map((v,i)=>color&&previousColor?palette[previousColor][i]*(1-progress)+v*progress:v));
  gl.uniform2f(uniforms.gaze,gx,gy);gl.uniform2f(uniforms.lids,lx,ly);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);still.hidden=true;raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);

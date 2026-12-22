@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-const START = 0.35;
+const START = 0.5;
 const BELT = 0.11;
+const PUSH = 0.24;
+const TOP_SPEED = 0.62;
+const ENJOY_MS = 800; // after winning, extra taps are ignored for a moment
 const FIRST = "Press walk. The belt goes the other way.";
 
 const LIMBS = [
@@ -13,7 +16,7 @@ const LIMBS = [
 
 const messageFor = (speed) => {
   if (speed < 0.06) return "Stop, and you go backwards.";
-  if (speed < 0.2) return "Walk, and you stay where you are.";
+  if (speed < 0.27) return "Walk, and you stay where you are.";
   return "Hustle, and you get ahead.";
 };
 
@@ -24,7 +27,7 @@ export default function Walkway() {
   const person = useRef(null);
   const belt = useRef(null);
   const limbs = useRef([]);
-  const move = useRef({ pos: START, speed: 0, stride: 0, shift: 0, frame: 0, last: 0 });
+  const move = useRef({ pos: START, speed: 0, stride: 0, shift: 0, frame: 0, last: 0, wonAt: 0 });
 
   useEffect(() => {
     const m = move.current;
@@ -56,8 +59,9 @@ export default function Walkway() {
     draw();
     if (m.pos === 1) {
       m.frame = 0;
+      m.wonAt = now;
       setDone(true);
-      setMessage("You got ahead. That is the whole film.");
+      setMessage("You got ahead.");
       return;
     }
     setMessage(messageFor(m.speed));
@@ -67,6 +71,7 @@ export default function Walkway() {
   const walk = () => {
     const m = move.current;
     if (done) {
+      if (performance.now() - m.wonAt < ENJOY_MS) return;
       m.pos = START;
       m.speed = 0;
       setDone(false);
@@ -74,7 +79,7 @@ export default function Walkway() {
       draw();
       return;
     }
-    m.speed = Math.min(m.speed + 0.17, 0.44);
+    m.speed = Math.min(m.speed + PUSH, TOP_SPEED);
     if (!m.frame) {
       m.last = performance.now();
       m.frame = requestAnimationFrame(tick);

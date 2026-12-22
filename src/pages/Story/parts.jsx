@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function Credits({ rows }) {
   return (
@@ -11,52 +11,58 @@ export function Credits({ rows }) {
   );
 }
 
-export function Scene({ id, title, credits, media, children }) {
+export function Scene({ id, title, project, credits, media, tryIt, children }) {
   return (
     <section id={id} className="st-scene">
-      <h2>{title}</h2>
-      {children}
-      {media}
+      <div className="st-scene-text">
+        <h2>{title}</h2>
+        {project && <p className="st-project"><strong>{project.name}</strong></p>}
+        {children}
+      </div>
       {credits && <Credits rows={credits} />}
+      {media && (
+        <div className="st-scene-media">
+          {tryIt ? <details><summary>{tryIt}</summary>{media}</details> : media}
+        </div>
+      )}
     </section>
   );
 }
 
-// Plays a silent loop only while it is on screen, and never for people who prefer less motion.
+// Plays a silent loop only while it is on screen. It starts paused for people who prefer less motion.
 function usePlayOnScreen(video, onLeave) {
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+
   useEffect(() => {
     const el = video.current;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    const update = () => {
-      if (visible && !calm.matches) el.play().catch(() => {});
-      else el.pause();
-    };
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      update();
-      if (!visible) onLeave?.current?.();
+      if (entry.isIntersecting && !paused) el.play().catch(() => {});
+      else el.pause();
+      if (!entry.isIntersecting) onLeave?.current?.();
     }, { threshold: 0.15 });
     observer.observe(el);
-    calm.addEventListener("change", update);
-    return () => {
-      observer.disconnect();
-      calm.removeEventListener("change", update);
-    };
-  }, [video, onLeave]);
+    return () => observer.disconnect();
+  }, [video, onLeave, paused]);
+
+  return [paused, setPaused];
 }
 
 function LoopingCover({ name, label }) {
   const video = useRef(null);
-  usePlayOnScreen(video);
-  return <video ref={video} src={`/story/${name}.mp4`} poster={`/story/${name}.jpg`} aria-label={label} muted loop playsInline preload="none" />;
+  const [paused, setPaused] = usePlayOnScreen(video);
+  return (
+    <>
+      <video ref={video} src={`/story/${name}.mp4`} poster={`/story/${name}.jpg`} aria-label={label} muted loop playsInline preload="none" />
+      <button type="button" className="st-link" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
+    </>
+  );
 }
 
-export function Reel({ image, video, alt, title, watch, children }) {
+export function Reel({ image, href, video, alt, title, watch, children }) {
   return (
     <section className="st-reel">
       <div className="st-reel-cover">
-        {video ? <LoopingCover name={video} label={alt} /> : <img src={image} alt={alt} loading="lazy" />}
+        {video ? <LoopingCover name={video} label={alt} /> : <a href={href}><img src={image} alt={alt} loading="lazy" /></a>}
       </div>
       <div className="st-reel-text">
         <h2>{title}</h2>
@@ -89,7 +95,7 @@ export function Clip({ name, label, line, className = "", hasSound = false, onSo
   const release = useRef(null);
   release.current = hasSound ? () => onSound(false) : null;
 
-  usePlayOnScreen(video, release);
+  const [paused, setPaused] = usePlayOnScreen(video, release);
 
   useEffect(() => {
     video.current.muted = !hasSound;
@@ -97,16 +103,20 @@ export function Clip({ name, label, line, className = "", hasSound = false, onSo
 
   const toggleSound = () => {
     video.current.muted = hasSound;
-    if (!hasSound) video.current.play().catch(() => {});
+    if (!hasSound) {
+      setPaused(false);
+      video.current.play().catch(() => {});
+    }
     onSound(!hasSound);
   };
 
   return (
     <div className={`st-clip ${className}`}>
       <video ref={video} src={`/story/${name}.mp4`} poster={`/story/${name}.jpg`} aria-label={label} muted loop playsInline preload="none" />
-      {onSound && (
-        <button type="button" className="st-link st-clip-sound" onClick={toggleSound}>{hasSound ? "Mute" : "Unmute"}</button>
-      )}
+      <div className="st-clip-controls">
+        <button type="button" className="st-link" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
+        {onSound && <button type="button" className="st-link" onClick={toggleSound}>{hasSound ? "Mute" : "Unmute"}</button>}
+      </div>
       <p className="st-subtitle">{line}</p>
     </div>
   );
