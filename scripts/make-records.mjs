@@ -242,50 +242,100 @@ function nightDrive() {
   s.press("night-drive");
 }
 
-// Electric piano, bass and brushes, a little late on the beat.
+// Electric piano, bass and brushes, a little late on the beat. Written bar by bar, so no bar comes back the same.
 function rickshaw() {
   const beat = 60 / 78;
   const bar = beat * 4;
-  const bars = 28;
-  const s = studio(Math.ceil(START + bars * bar + 4), 11);
+  const chords = {
+    Dm9: [38, 53, 57, 60, 64], G13: [43, 53, 57, 59, 64], Cmaj9: [36, 52, 55, 59, 62], A7: [45, 55, 58, 61, 65],
+    Em7: [40, 50, 55, 59, 64], Fmaj9: [41, 57, 60, 64, 67], Fm6: [41, 56, 60, 62, 65], Bbmaj9: [34, 57, 60, 62, 65],
+    Gsus: [43, 53, 57, 60, 64], Am9: [45, 55, 59, 60, 64],
+  };
+  // [part, chord, tune as beat/note pairs]
+  const score = [
+    ["intro", "Dm9", []], ["intro", "G13", []], ["bass in", "Cmaj9", []], ["bass in", "A7", [[2.5, 69], [3.5, 70]]],
+
+    ["main", "Dm9", [[1, 69], [1.5, 72], [2.5, 74], [3.5, 72]]], ["main", "G13", [[0.5, 71], [2, 69], [3, 67]]],
+    ["main", "Cmaj9", [[1, 64], [1.5, 67], [2.5, 71], [3, 69]]], ["main", "A7", [[1, 70], [2, 69], [3.5, 65]]],
+    ["main", "Dm9", [[0.5, 77], [1.5, 76], [2, 74], [3, 72]]], ["main", "G13", [[0.5, 74], [1.5, 71], [3, 69]]],
+    ["main", "Em7", [[0, 67], [1.5, 71], [2.5, 74]]], ["main fill", "A7", [[1, 73], [2, 70], [3, 67]]],
+
+    ["middle", "Fmaj9", [[0, 76], [2.5, 74], [3, 72]]], ["middle", "Fm6", [[0, 74], [2.5, 72], [3, 68]]],
+    ["middle", "Em7", [[0, 71], [2, 74], [3.5, 71]]], ["middle", "A7", [[1, 73], [2.5, 77]]],
+    ["middle", "Dm9", [[0, 76], [1.5, 74], [2.5, 72]]], ["middle", "Bbmaj9", [[0, 74], [1.5, 72], [2.5, 69]]],
+    ["middle", "Gsus", [[1, 69], [2, 72], [3, 74]]], ["middle fill", "G13", [[0, 76], [1.5, 74], [3, 71]]],
+
+    ["break", "Cmaj9", []], ["break", "A7", [[2, 69], [2.5, 73], [3, 76], [3.5, 79]]],
+
+    ["last", "Dm9", [[0, 81], [1, 79], [1.5, 77], [2.5, 76], [3.5, 74]]], ["last", "G13", [[0.5, 76], [1.5, 74], [2, 71], [3.5, 69]]],
+    ["last", "Cmaj9", [[0.5, 71], [1, 74], [1.5, 76], [2.5, 79]]], ["last", "Am9", [[0, 76], [1.5, 74], [3, 69]]],
+    ["last", "Dm9", [[0.5, 69], [1, 72], [1.5, 74], [2, 77], [3, 76]]], ["last fill", "G13", [[1, 74], [2, 71], [3, 67]]],
+
+    ["end", "Cmaj9", [[0, 64], [1, 67], [2, 71], [3, 74]]],
+  ];
+  // When the chords land: [beat, length in beats, loudness]
+  const hands = {
+    intro: [[0, 3.6, 0.55]], "bass in": [[0, 1.9, 0.55], [2.5, 1.1, 0.4]],
+    main: [[0, 1.9, 0.6], [2.5, 1.1, 0.44]], middle: [[0, 3.7, 0.5]],
+    break: [[0, 0.4, 0.66], [1.5, 0.4, 0.5]], last: [[0, 0.8, 0.58], [1.5, 0.9, 0.46], [3, 0.7, 0.42]], end: [[0, 7, 0.56]],
+  };
+  const s = studio(Math.ceil(START + score.length * bar + 7), 11);
   const swing = (b) => (b % 1 === 0.5 ? b + 0.11 : b) * beat;
-  const chords = [
-    { root: 38, notes: [53, 57, 60, 64] }, { root: 43, notes: [53, 57, 59, 64] },
-    { root: 36, notes: [52, 55, 59, 62] }, { root: 45, notes: [55, 58, 61, 65] },
-  ];
-  const tunes = [
-    [[1, 69], [1.5, 72], [2.5, 74], [3.5, 72]], [[0.5, 71], [2, 69], [3, 67]], [[1, 64], [1.5, 67], [2.5, 71], [3, 69]], [[1, 70], [2, 69], [3.5, 65]],
-    [[0.5, 77], [1.5, 76], [2, 74], [3, 72]], [[0.5, 74], [1.5, 71], [3, 69]], [[0, 74], [1.5, 71], [2.5, 67]], [[1, 65], [2, 67], [3, 69]],
-  ];
-  for (let i = 0; i < bars; i++) {
+
+  score.forEach(([name, chord, tune], i) => {
     const at = START + i * bar;
-    // The last two bars go A7 to Dm9, so it ends at home.
-    const turn = i === bars - 1 ? 0 : i === bars - 2 ? 3 : i % 4;
-    const { root, notes } = chords[turn];
-    const last = i >= bars - 2;
-    const drums = i >= 4 && !last && i !== 15;
-    [[0, 1.9, 0.62], [2.5, 1.1, 0.44]].forEach(([b, length, loud]) => {
-      if (last && b) return;
-      notes.forEach((note, k) => s.keys(at + swing(b) + k * 0.011, note, loud, length * beat * (last ? 2 : 1), 0.34 + k * 0.09));
+    const fill = name.endsWith(" fill");
+    const part = name.replace(" fill", "");
+    const [root, ...notes] = chords[chord];
+    const next = score[i + 1] ? chords[score[i + 1][1]][0] : root;
+    const fifth = root + (chord === "A7" ? 10 : 7);
+
+    hands[part].forEach(([b, length, loud]) => {
+      const roll = part === "end" ? 0.07 : 0.011;
+      notes.forEach((note, k) => s.keys(at + swing(b) + k * roll, note, loud * (0.92 + s.random() * 0.16), length * beat, 0.34 + k * 0.09));
     });
-    if (i >= 2) {
+
+    if (part === "end") s.bass(at, root, beat * 5);
+    if (part === "bass in" || part === "main") {
       s.bass(at, root, beat * 1.4);
-      if (!last) {
-        s.bass(at + swing(2.5), root + (turn === 3 ? 10 : 7), beat * 0.6, 0.75);
-        s.bass(at + swing(3.5), root + (turn === 3 ? -6 : i % 2 ? 10 : 12), beat * 0.4, 0.7);
-      }
+      s.bass(at + swing(2.5), fifth, beat * 0.6, 0.75);
+      s.bass(at + swing(3.5), next - 1, beat * 0.4, 0.7);
     }
-    if (drums) {
+    if (part === "middle") {
+      s.bass(at, root, beat * 2.6);
+      s.bass(at + beat * 3, fifth, beat * 0.8, 0.65);
+      s.strings(at, notes.slice(1), bar * 0.8, 0.5);
+    }
+    if (part === "last") [root, notes[1] - 12, fifth, next - 1].forEach((note, b) => s.bass(at + b * beat, note, beat * 0.85, b ? 0.75 : 1));
+
+    if (part === "main") {
       s.kick(at);
       s.kick(at + swing(2.5), 0.75);
-      if (i % 4 === 3) s.kick(at + swing(3.5), 0.5);
+      if (i % 2) s.kick(at + swing(1.5), 0.45);
       s.brush(at + beat + 0.018);
-      s.brush(at + beat * 3 + 0.018, 1.1);
-      for (let b = 0; b < 4; b += 0.5) s.hat(at + swing(b), (b % 1 ? 0.65 : 1) * (0.8 + s.random() * 0.4));
+      if (!fill) s.brush(at + beat * 3 + 0.018, 1.1);
     }
-    const singing = (i >= 8 && i < 15) || (i >= 16 && i < 24);
-    if (singing) tunes[(i >= 16 ? i - 12 : i) % 8].forEach(([b, note]) => s.keys(at + swing(b) + 0.015, note, 0.72, beat * 0.9, 0.62));
-  }
+    if (part === "middle") {
+      s.kick(at, 0.85);
+      if (!fill) s.brush(at + beat * 2 + 0.02, 0.9);
+    }
+    if (part === "last") {
+      s.kick(at);
+      s.kick(at + swing(1.5), 0.6);
+      s.kick(at + swing(2.5), 0.8);
+      s.brush(at + beat + 0.018, 1.1);
+      if (!fill) s.brush(at + beat * 3 + 0.018, 1.2);
+    }
+    if (fill) [2.5, 3, 3.25, 3.5, 3.75].forEach((b, k) => s.brush(at + b * beat, 0.55 + k * 0.13));
+    const step = { main: 0.5, middle: 1, last: 0.5 }[part];
+    for (let b = 0; step && b < 4; b += step) s.hat(at + swing(b), (b % 1 ? 0.65 : 1) * (0.75 + s.random() * 0.5));
+
+    const loud = { middle: 0.62, last: 0.76, end: 0.45 }[part] ?? 0.7;
+    tune.forEach(([b, note], k) => {
+      const until = tune[k + 1] ? tune[k + 1][0] : 4;
+      s.keys(at + swing(b) + 0.015, note, loud * (0.92 + s.random() * 0.16), Math.min(until - b, 2.4) * beat * 0.92, 0.62);
+    });
+  });
   s.press("rickshaw", 1.1);
 }
 
