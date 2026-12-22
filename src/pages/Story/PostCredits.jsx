@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-// The last scene. The face runs on WebGL, so it only exists while someone is looking at it.
+// The last scene. The face runs on WebGL, so it only exists when someone is close.
+// It starts early, so the face is ready when they arrive.
 export default function PostCredits() {
   const section = useRef(null);
   const [near, setNear] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "300px" });
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "1600px" });
     observer.observe(section.current);
     return () => observer.disconnect();
   }, []);
