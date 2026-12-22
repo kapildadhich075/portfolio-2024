@@ -25,7 +25,9 @@ function placeholder(mask){
  return c;
 }
 
-async function load(name){const img=new Image();img.crossOrigin='anonymous';img.src='./assets/faces/'+name+'.png';try{await img.decode();return img}catch{return placeholder(name.endsWith('-hair'))}}
+async function load(name){const img=new Image();img.crossOrigin='anonymous';img.src='./assets/faces/'+name+'.webp';try{await img.decode();return img}catch{return placeholder(name.endsWith('-hair'))}}
+// The hint waits for the face it points at.
+still.decode().catch(()=>{}).then(()=>hint.classList.remove('gone'));
 still.onerror=()=>{still.onerror=null;still.src=placeholder(false).toDataURL()};
 const vertex=`attribute vec2 pos,uv;attribute float shade;uniform vec4 box;varying vec2 p;varying float light;
 void main(){p=uv;light=shade;gl_Position=vec4((box.xy+pos*box.zw)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);}`;

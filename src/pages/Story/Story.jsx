@@ -58,6 +58,7 @@ export default function Story() {
         <nav aria-label="Main">
           <a href="#work">Work</a>
           <a href="#films">Films</a>
+          <a href="#experience">Experience</a>
           <a href={EMAIL}>Email</a>
           <button ref={musicButton} type="button" className="st-link" onClick={toggleMusic}>
             {music.record ? "Stop music" : "Play music"}
@@ -163,7 +164,7 @@ export default function Story() {
 
         <div id="films" ref={films} className="st-dark">
           <div className="st-still">
-            <img src="/story/bitshala.jpg" alt="Snow on the mountains above Dharamshala, seen between pines" loading="lazy" />
+            <img src="/story/bitshala.webp" alt="Snow on the mountains above Dharamshala, seen between pines" />
             <p className="st-subtitle">A few days in Dharamshala, surrounded by people building things that actually matter.</p>
           </div>
 
@@ -223,7 +224,7 @@ export default function Story() {
               <p className="st-lead">I want to keep sitting with people and building what they need. If your team has work like that, <a href={EMAIL}>write to me</a>.</p>
             </Scene>
 
-            <section className="st-end" aria-label="Credits">
+            <section id="experience" className="st-end" aria-label="Experience and credits">
               <Credits
                 rows={[
                   ["Product engineer", "Adamantium Digital, 2026 to now"],

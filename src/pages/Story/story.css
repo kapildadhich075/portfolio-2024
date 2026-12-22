@@ -89,7 +89,7 @@
 .st-watch { color: var(--quiet); font-size: var(--small); }
 .st-watch a { display: inline-block; padding: 6px 0; color: var(--ink); }
 
-.st-end { display: grid; gap: 40px; }
+.st-end { display: grid; gap: 40px; scroll-margin-top: calc(var(--header) + 28px); }
 .st-end .st-credits { font-size: var(--body); }
 .st-end .st-credits > div { display: grid; grid-template-columns: 32% minmax(0, 1fr); column-gap: var(--gap); align-items: baseline; padding: 5px 0; }
 .st-end dt { text-align: right; }
@@ -155,7 +155,7 @@
   /* The name scrolls away and the links stay. */
   .st-header { top: -44px; }
   .st-header .st-name { flex-basis: 100%; }
-  .st-header nav { gap: 0 18px; }
+  .st-header nav { gap: 0 min(18px, 3.5vw); }
   .st-hero img { height: clamp(420px, 74svh, 760px); }
   .st-scene { display: flex; flex-direction: column; gap: 24px; }
   .st-scene > .st-credits { padding: 0; text-align: left; }
